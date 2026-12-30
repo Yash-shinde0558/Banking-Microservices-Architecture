@@ -1,0 +1,68 @@
+server:
+  port: 8081
+spring:
+
+  application:
+    name: user-service
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: your-google-client-id
+            client-secret: your-google-client-secret
+            scope:
+              - openid
+              - profile
+              - email
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            client-name: Google
+        provider:
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/auth
+            token-uri: https://oauth2.googleapis.com/token
+            user-info-uri: https://www.googleapis.com/oauth2/v3/userinfo
+            user-name-attribute: sub
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    username: your_username
+    password: ${DB_PASSWORD:your_password}
+    url: jdbc:postgresql://localhost:5432/userdb
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  config:
+    activate:
+      on-profile: dev
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    hostname: localhost
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  security:
+    enabled: false
+jwt:
+  secret: ${JWT_SECRET}
+  access:
+    expiration: 604800000
+  refresh:
+    expiration: 604800000
+logging:
+  level:
+    root: error
+---
+# Production Configuration
+spring:
+  config:
+    activate:
+      on-profile: prod
